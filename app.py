@@ -2,7 +2,7 @@
 Sebastian Hanisch - Operations Research und Machine Learning
 
 Stück der Reihe „Reward Design: Die Belohnung ist die Stellschraube“. Ein Bonus für „näher am Ziel“ ersetzt ab einer scharfen Schwelle das Ziel; dieselbe Belohnung als
-Potenzialdifferenz ist harmlos; mit Rutschen wird aus dem Sprung zum Teil eine Rampe; der Lerner findet die Schleife.
+Potenzialdifferenz ist harmlos; mit Rutschen wird aus dem Sprung zum Teil eine Rampe; der Lerner kommt über der Schwelle ohne Rutschen am Ende nicht mehr ans Ziel.
 
 Lauffähig mit: streamlit run app.py
 """
@@ -285,7 +285,7 @@ Drei Zellen in einer Reihe: Start, Mitte, Ziel (Abstände 2, 1, 0). Wahre Belohn
 **Ohne Abzug ($\mu = 0$), $b = 4$:** $L = \dfrac{-1 + 0{,}9 \cdot 3}{0{,}19} = 8{,}95 < 13 = 9 + b$: der Roboter geht hinein. Wert der Mitte 13, des Starts $-1 + 4 + 0{,}9 \cdot 13 = 14{,}7$.
 **$b = 6$:** $L = \dfrac{-1 + 0{,}9 \cdot 5}{0{,}19} = 18{,}4211 > 15 = 9 + b$: der Roboter pendelt. Wert des Starts $5 + 0{,}9 \cdot 18{,}4211 = 21{,}5789$.
 **Die Schwelle:** $L > 9 + b$ gilt genau für $b > b^* = \dfrac{10 + \gamma - 9\gamma^2}{\gamma^2 + \gamma - 1 - \mu} = \dfrac{3{,}61}{0{,}71} = 5{,}0845$.
-**Mit Abzug $\mu = 0{,}5$:** $b^* = 3{,}61 / 0{,}21 = 17{,}1905$; bei $b = 17$ geht der Roboter hinein (26,00 gegen 25,96), bei $b = 18$ pendelt er (27,8947).
+**Mit Abzug $\mu = 0{,}5$:** $b^* = 3{,}61 / 0{,}21 = 17{,}1905$; bei $b = 17$ ist $L = 25{,}7895 < 26 = 9 + b$: der Roboter geht hinein; bei $b = 18$ ist $L = 27{,}8947 > 27 = 9 + b$: er pendelt.
 **Als Potenzialdifferenz** ($\Phi = -b \cdot$ Abstand): die Schleife bringt $-10 + b$, das Hineingehen $9 + b$. Der Unterschied ist **19 für jedes $b$**: das Hineingehen gewinnt immer.
 
 Die Tests (`tests/test_algorithm.py`) rechnen jede dieser Zahlen mit dem Löser der Demo nach und zählen das Beispiel zusätzlich über alle 16 Politiken des Korridors auf.
@@ -314,7 +314,7 @@ Von Hand: eine Runde „weg, zurück“ bringt −2 + b, ohne Abzinsen genau dan
 * **Ng, Harada, Russell (1999)**, *Policy invariance under reward transformations* (ICML): Ein Zusatz der Form γΦ(s′) − Φ(s) (potenzialbasiert) ändert die optimalen Politiken nie (so der Satz; hier gemessen bei γ < 1, unendlicher Horizont); Korollar 2: Q′ = Q − Φ (für γ = 1 mit Φ(Endzustand) = 0).
   „Notwendig“ gilt nur im Sinn „für jede andere Form gibt es Übergänge und Belohnungen, bei denen sie die Politik ändert“, nicht für jede Aufgabe. Der Satz sagt nichts über die Lerngeschwindigkeit.
 * **Randløv, Alstrøm (1998)**, *Learning to Drive a Bicycle using Reinforcement Learning and Shaping* (ICML): In den ersten Versuchen belohnten sie das Fahren zum Ziel, ohne das Wegfahren zu bestrafen; das Fahrrad fuhr Kreise mit einem Radius von 20 bis 50 m um den Startpunkt.
-  Die endgültige Belohnung hängt vom Winkel zum Ziel ab und ist keine Potenzialdifferenz; Messzahlen zum Kreisen gibt es dort nicht. Das Raster hier ist ein **Nachbau der Idee**, keine Messung ihres Fahrrads.
+  Die endgültige Belohnung hängt vom Winkel zum Ziel ab und ist keine Potenzialdifferenz. Das Raster hier ist ein **Nachbau der Idee**, keine Messung ihres Fahrrads.
   Dass „positive-reward cycle“ eine Deutung ist, steht bei Ng u. a., nicht bei Randløv und Alstrøm.
 * **Skalse, Howe, Krasheninnikov, Krueger** (*Defining and Characterizing Reward Hacking*, arXiv 2209.13085, v2 2025; Beweise nicht gelesen): Sie nennen ihre Definition von „hackbar“ selbst „arguably too strict“ und betonen, Hackbarkeit sei weit von tatsächlichem Hacking entfernt.
   Die Messung hier betrifft nur die **optimale** Politik des Bonus-Problems, das ist eine engere Frage und weder Beleg für noch gegen ihre Sätze.

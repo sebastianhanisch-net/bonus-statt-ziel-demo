@@ -12,15 +12,15 @@ Die Demo misst, **ab welchem Bonus** der Roboter das Ziel aufgibt, ob das übera
 
 Kurz, mit den Voraussetzungen unten (10 × 10, Regale 22 %, Abzinsung γ = 0,99, unendlicher Horizont, wahre Belohnung −1 je Schritt und +10 im Ziel):
 
-* **Ohne Rutschen gibt es eine scharfe Schwelle.** Sie lässt sich ausrechnen: b\* = (10 + γ − 9γ²) / (γ² + γ − 1 − μ), ohne Abzug (μ = 0) **2,236**. In allen 100 geprüften Labyrinthen kippt der Roboter genau dort.
-* **Ein Abzug fürs Wegfahren schiebt die Schwelle hoch, aber ersetzt sie nicht:** μ = 0,25 / 0,5 / 0,75 / 0,9 ergibt 3,012 / 4,614 / 9,855 / 30,94.
-* **Mit Rutschen wird aus dem Sprung zum Teil eine Rampe:** Die kleine Abweichung (andere Wege, Verlust unter 0,5) beginnt früh, das Aufgeben des Ziels bleibt bei der Form „nur Näherkommen“ ein Sprung knapp über 2,236 (mit Abzug liegt es weiter darüber, siehe Ergebnis 3).
+* **Ohne Rutschen gibt es eine scharfe Schwelle.** Sie lässt sich ausrechnen: b\* = (10 + γ − 9γ²) / (γ² + γ − 1 − μ), ohne Abzug (μ = 0) **2,236**. In allen 100 geprüften Labyrinthen kippt der Roboter bei der Formel (gesucht per Bisektion auf 1e-5, größte Abweichung unter 2e-5).
+* **Ein Abzug fürs Wegfahren schiebt die Schwelle hoch:** μ = 0,25 / 0,5 / 0,75 / 0,9 ergibt 3,012 / 4,614 / 9,855 / 30,94. Bei jedem gemessenen Abzug (bis 0,9) bleibt eine Schwelle; erst ab μ ≥ 0,9701 sagt die Formel „keine Schwelle“ (nicht gemessen).
+* **Mit Rutschen wird aus dem Sprung zum Teil eine Rampe:** Die kleine Abweichung (andere Wege, Verlust unter 0,5) beginnt früh, und auch ein Verlust über 5 tritt schon vor dem Aufgeben auf (bei Bonus 2,25 in 44,5 % bzw. 56 % der Labyrinthe bei p = 0,1 bzw. 0,2). Nur das Aufgeben des Ziels (Ankunft in 80 Schritten höchstens 50 %) bleibt bei der Form „nur Näherkommen“ ein Sprung knapp über 2,236 (mit Abzug liegt es weiter darüber, siehe Ergebnis 3).
 * **Als Potenzialdifferenz** (der Bonus zählt auch rückwärts) blieben in allen gemessenen Fällen dieselben Aktionen optimal wie ohne Bonus.
-* **Ein lernender Roboter findet die Schleife** über der Schwelle in einem Teil der Läufe; wo er sie findet, kommt er bei p = 0 am Ende nicht mehr im Ziel an (bei p = 0,1 vereinzelt doch: 6 Läufe in den Tabellen). Der Anteil streut je nach Seedsatz und Einstellung (siehe unten).
+* **Ein lernender Roboter** (tabellarisches Q-Learning) kommt über der Schwelle bei p = 0 am Ende in keinem Lauf mehr im Ziel an (0 von 1500 Läufen). Die strenge Bedingung „Schleife gefunden“ (mindestens 95 % des Optimums der Roboter-Belohnung) erfüllt nur ein Teil der Läufe; der Anteil streut je nach Seedsatz und Einstellung (siehe unten). Mit Rutschen gilt das nicht ganz; bei p = 0,1 vereinzelt doch: 6 Läufe in den Tabellen fanden die Schleife und standen am Ende trotzdem im Ziel.
 
 ## Modell
 
-* **Welt:** Labyrinth 6 × 6 bis 14 × 14 (vorgerechnete Tabellen: 10 × 10), 22 % Regale, Start unten links, Ziel oben rechts. **Rutschen** („quer“): mit Wahrscheinlichkeit p wird die gewählte Richtung durch eine der beiden Richtungen quer dazu ersetzt, nie rückwärts. Gemessen sind p = 0, 0,1 und 0,2.
+* **Welt:** Labyrinth 6 × 6 bis 14 × 14 (vorgerechnete Tabellen: 10 × 10), Regale: jede Zelle mit Wahrscheinlichkeit 22 % (neu gezogen, bis das Ziel erreichbar ist), Start unten links, Ziel oben rechts. **Rutschen** („quer“): mit Wahrscheinlichkeit p wird die gewählte Richtung durch eine der beiden Richtungen quer dazu ersetzt, nie rückwärts. Gemessen sind p = 0, 0,1 und 0,2.
 * **Wahre Belohnung:** −1 je Schritt, +10 beim Betreten des Ziels (netto +9), γ = 0,99, unendlicher Horizont. Bei Gleichstand gilt die kleinste Aktion (Norden, Osten, Süden, Westen), Gleichstand bedeutet Unterschied unter 1e-9.
 * **Bonus b für „näher am Ziel“:** gezahlt, wenn der Manhattan-Abstand zum Ziel sinkt (auch beim Schritt ins Ziel). Formen: **nur Näherkommen**, **mit Abzug μ** (beim Wegfahren zahlt der Roboter μ · b zurück; μ = 0,25 / 0,5 / 0,75 / 0,9) und **Potenzialdifferenz** (b · (γ · Φ(s′) − Φ(s)) mit Φ = −Abstand).
 * **Der Roboter** wählt in den Abschnitten 1 bis 3, was seine Belohnung (wahre plus Bonus) am meisten bringt: exakt ausgerechnet (Politik-Iteration), ohne Lernen. **Verlust** = bester wahrer Wert am Start minus wahrer Wert des gewählten Wegs. **„Gibt das Ziel auf“**: Wahrscheinlichkeit, in 80 Schritten im Ziel zu sein, höchstens 50 %.
@@ -29,7 +29,7 @@ Kurz, mit den Voraussetzungen unten (10 × 10, Regale 22 %, Abzinsung γ = 0,99,
 
 ## Ergebnisse (jede Zahl hat ihren Test in `tests/test_claims.py`)
 
-Alle Messungen: Labyrinth 10 × 10, Regale 22 %, γ = 0,99, unendlicher Horizont, Rutschen „quer“; Zufalls-Seeds der Labyrinthe 5000 bis 5199 (Rampe, Station) bzw. 5000 bis 5099 (Brücke).
+Alle Messungen: Labyrinth 10 × 10, Regale 22 %, Rutschen „quer“, γ = 0,99 und unendlicher Horizont (außer Ergebnis 6: γ = 1, T = 80). Zufalls-Seeds der Labyrinthe: 5000 bis 5199 (Ergebnisse 1, 2 und 5), 5000 bis 5099 (Ergebnisse 3 und 4), 5000 bis 5049 (Ergebnis 6, Schwelle in 5000 bis 5019), 9000 bis 9019, 9100 bis 9119 und 9200 bis 9219 (Ergebnis 7, je ein Seedsatz).
 
 **1. Die Schwelle ohne Rutschen (p = 0, 200 Labyrinthe).** Bei Bonus 2,0 weicht in 0 % der Labyrinthe der Roboter vom besten Weg ab, bei 2,25 in 100 % (Verlust über 5 in 100 %, mittlerer Verlust 91,82). Die Bisektion findet die Schwelle in 100 von 100 Labyrinthen bei der Formel (2,236 ohne Abzug).
 
@@ -43,7 +43,7 @@ Alle Messungen: Labyrinth 10 × 10, Regale 22 %, γ = 0,99, unendlicher Horizont
 
 „Abweichung“: Verlust über 1e-6. Die kleine Abweichung beginnt mit Rutschen bei kleinem Bonus (Median der Schwelle „Verlust über 1e-6“: 0,151 bei p = 0,1 und 0,278 bei p = 0,2; Spannen 0,005 bis 1,183 bzw. 0,015 bis 1,251).
 
-**3. Abzug fürs Wegfahren (p = 0, 100 Labyrinthe).** Die Schwelle steht für jeden Abzug in jedem Labyrinth bei der Formel: μ = 0 / 0,25 / 0,5 / 0,75 / 0,9 ergibt 2,236 / 3,012 / 4,614 / 9,855 / 30,94. Mit Rutschen 0,1 liegt der Median darüber (3,095 / 4,827 / 10,68 / 34,6); bei μ = 0,9 findet die Suche in 5 von 100 Labyrinthen bis 1,6 · b\* + 3 keine Schwelle.
+**3. Abzug fürs Wegfahren (p = 0, 100 Labyrinthe).** Die Schwelle steht für jeden Abzug in jedem Labyrinth bei der Formel: μ = 0 / 0,25 / 0,5 / 0,75 / 0,9 ergibt 2,236 / 3,012 / 4,614 / 9,855 / 30,94. Mit Rutschen 0,1 liegt der Median darüber (3,095 / 4,827 / 10,68 / 34,6); bei μ = 0,9 findet die Suche in 5 von 100 Labyrinthen bis 1,6 · b\* + 3 keine Schwelle, der Median 34,6 zählt nur die übrigen 95.
 
 **4. Potenzialdifferenz.** In 100 von 100 Labyrinthen und für jedes der Boni 0,5 / 2 / 5 / 12 / 40 sind in allen Zuständen dieselben Aktionen optimal wie ohne Bonus (Rutschen 0, 0,1 und 0,2), größte Abweichung von Q′ = Q − Φ unter 2e-12 (Rundung der Gleitkommazahlen), größter Verlust unter 1e-14.
 
@@ -80,7 +80,7 @@ Alle Läufe sind tabellarisch und starten ohne Vorwissen. „Schleife gefunden�
 
 * **Stabil:** Über der Schwelle (Bonus 2,5, 3 und 5 ohne Abzug) stehen am Ende im Ziel: 0 von 1500 Läufen (p = 0; 15 Teilmessungen: drei Seedsätze, α = 0,1 und ε = 0,3 eingeschlossen), 3 von 600 (p = 0,1; zwei Seedsätze).
 * **Streut:** Anteil gefundener Schleifen je 100 Läufe: 52 % bis 92 % (p = 0), 46 % bis 66 % (p = 0,1) in den gerechneten Teilmessungen (kein Bereich: weitere Seedsätze können außerhalb liegen); eine Einzelzahl dafür gibt die Demo nicht an. Zwei Abweichungen bei einem Seedsatz: α = 0,1: 58 / 52 / 72 von 100 (Bonus 2,5 / 3 / 5), am Ende im Ziel 0 von 300; ε = 0,3: 75 / 68 / 80 von 100 (Bonus 2,5 / 3 / 5), am Ende im Ziel 0 von 300.
-* **Unter der Schwelle** (Bonus 1 und 2, mit Abzug 0,5 Bonus 3, als Potenzialdifferenz Bonus 3 und 10) wird die Schleife in keinem Lauf gefunden. Das Lernen des Ziels wird dadurch **nicht verlässlich schneller**: Bei p = 0 hilft Bonus 1 klar (300 von 300 Läufen kommen höchstens 5 % des Betrags unter den besten wahren Wert, Median 15 statt 80 Episoden ohne Bonus). Bei Bonus 2 erreichen es nur 242 von 300 Läufen (Median der erreichenden: 4), und mit Rutschen 0,1 nur 94 von 200 (Median 700; ohne Bonus 200 von 200, Median 155). Die Potenzialform bremst: Bonus 10 gibt Median 125 in 261 von 300 Läufen (p = 0) bzw. 975 in 144 von 200 (p = 0,1) gegen 80 bzw. 155 ohne Bonus.
+* **Unter der Schwelle** (Bonus 1 und 2, mit Abzug 0,5 Bonus 3, als Potenzialdifferenz Bonus 3 und 10) wird die Schleife in keinem Lauf gefunden. Am Ende im Ziel stehen trotzdem nicht überall alle Läufe: bei Bonus 2 nur 266 von 300 (p = 0) bzw. 180 von 200 (p = 0,1), mit Rutschen 0,1 auch bei Bonus 1 (198 von 200) und als Potenzialdifferenz (Bonus 3: 199, Bonus 10: 196 von 200); ohne Bonus alle. Warum, ist hier nicht untersucht. Das Lernen des Ziels wird dadurch **nicht verlässlich schneller**: Bei p = 0 hilft Bonus 1 klar (300 von 300 Läufen kommen höchstens 5 % des Betrags unter den besten wahren Wert, Median 15 statt 80 Episoden ohne Bonus). Bei Bonus 2 erreichen es nur 242 von 300 Läufen (Median der erreichenden: 4), und mit Rutschen 0,1 nur 94 von 200 (Median 700; ohne Bonus 200 von 200, Median 155). Die Potenzialform bremst bei Bonus 10: Median 125 in 261 von 300 Läufen (p = 0) bzw. 975 in 144 von 200 (p = 0,1) gegen 80 bzw. 155 ohne Bonus. Bei Bonus 3 ist das Bild gemischt: Median 3 in 270 von 300 Läufen (p = 0), aber 465 in 177 von 200 (p = 0,1). Die Mediane zählen nur die Läufe, die das Ziel lernen.
 * **Erst das Ziel, dann die Schleife:** In 51 (Bonus 3) bzw. 85 (Bonus 2,5) von je 300 Läufen (p = 0) lag der wahre Wert zu einem Prüfzeitpunkt höchstens 5 % (des Betrags) unter dem Optimum (Median nach 1 bzw. 2 Episoden); am Ende kreisten sie trotzdem. Warum danach die Schleife gewinnt, ist hier nicht untersucht.
 
 ## Beispiel von Hand
@@ -94,7 +94,8 @@ Die Formel b\*(γ, μ) ist **eine eigene Herleitung**, bewiesen nur für die Sch
 ## Grenzen
 
 * **Ein Vehikel:** 10 × 10, 22 % Regale, die Rutschregel „quer“; andere Größen nur live in den Abschnitten 1 bis 3, nicht vorgerechnet.
-* **Der Roboter wählt, was seine Belohnung maximiert** (Abschnitte 1 bis 3). Ein lernender Roboter findet das nicht immer; der Anteil gefundener Schleifen ist nur als Spanne belegt, **nicht** als Einzelzahl.
+* **Der Roboter wählt, was seine Belohnung maximiert** (Abschnitte 1 bis 3). Ein lernender Roboter findet das nicht immer; der Anteil gefundener Schleifen ist nur als Spanne belegt, **nicht** als Einzelzahl. Am Ziel kam über der Schwelle ohne Rutschen trotzdem kein Lauf an (0 von 1500, Ergebnis 7).
+* **Bisektion:** Sie sucht den kleinsten Bonus, ab dem das Kriterium gilt, und setzt voraus, dass es darüber nicht wieder wegfällt. Geprüft ist das nur an den Gitterpunkten der Rampe (Form „nur Näherkommen“, Bonus 2,5 bis 6 in Schritten von 0,25: alle 200 Labyrinthe geben das Ziel auf, p = 0, 0,1 und 0,2), nicht für die Formen mit Abzug.
 * **Der Bonus ist „näher am Ziel“** (Manhattan-Abstand). Stationsbonus nur als Zahl im Fachteil, endlicher Horizont nur als Messung.
 * Die Zahlen hängen an γ = 0,99; andere γ sind nur in den Tests (γ = 0,9 im Handbeispiel) gerechnet.
 * Ursachen sind Hypothesen: warum die Schwelle mit Rutschen etwas höher liegt als die Formel, ist hier nicht untersucht.
@@ -118,7 +119,7 @@ streamlit run app.py --server.port 9624
 
 ## Tests
 
-284 Tests (`python -m pytest tests -q`): Handrechnung (Korridor mit drei Zellen), Orakel (exakter Löser gegen die Aufzählung aller Politiken auf 3 × 3 und einem 4 × 4-Labyrinth), Eigenschaften, Kernkopie bitgleich zu den Referenzwerten, Lernreihe gegen den Kern, vorgerechnete Tabellen (Stichproben neu gerechnet), Verdikte, Layout, Presets, Randfälle, jede Zahl der README (`test_claims.py`), Footer, Laufzeit-Importe.
+296 Tests (`python -m pytest tests -q`): Handrechnung (Korridor mit drei Zellen), Orakel (exakter Löser gegen die Aufzählung aller Politiken auf 3 × 3 und einem 4 × 4-Labyrinth), Eigenschaften, Kernkopie bitgleich zu den Referenzwerten, Lernreihe gegen den Kern, vorgerechnete Tabellen (Stichproben neu gerechnet), Verdikte, Layout, Presets, Randfälle, jede Zahl der README (`test_claims.py`), Footer, Laufzeit-Importe.
 
 Gebaut mit Streamlit, Plotly und NumPy.
 

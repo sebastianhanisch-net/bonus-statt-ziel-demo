@@ -4,6 +4,7 @@ Die vorgerechneten Tabellen (bsz_vorgerechnet.json, erzeugt von tools/bsz_vorrec
 mit den Tabellen und mit Neurechnungen verglichen. Kommazahlen der README werden gelesen und mit der Rundung verglichen, die der Text zeigt (kein Vergleich auf der letzten Stelle).
 Jeder Satz gilt für die dort genannten Voraussetzungen: 10 × 10, Regale 22 %, γ = 0,99, unendlicher Horizont, wahre Belohnung −1 je Schritt und +10 im Ziel."""
 
+import inspect
 import re
 from pathlib import Path
 
@@ -68,6 +69,63 @@ def test_abschnitt_1_ohne_rutschen():
     assert "in 100 von 100 Labyrinthen" in README
     d = V.bruecke(0.0, "nur")
     assert len(d["b_ziel"]) == 100 and np.abs(d["b_ziel"] - d["formel"]).max() < 2e-5
+
+
+def test_kurzfassung_schwelle_auf_rechengenauigkeit_nicht_genau():
+    """„kippt bei der Formel“: Bisektion auf 1e-5, größte Abweichung in allen Formen und Labyrinthen (p = 0) unter 2e-5; kein „genau dort“."""
+    assert "kippt der Roboter bei der Formel (gesucht per Bisektion auf 1e-5, größte Abweichung unter 2e-5)" in README and "genau dort" not in README
+    assert inspect.signature(E.schwellen).parameters["tol"].default == 1e-5
+    for f in ("nur", "abzug25", "abzug50", "abzug75", "abzug90"):
+        d = V.bruecke(0.0, f)
+        assert np.nanmax(np.abs(d["b_ziel"] - d["formel"])) < 2e-5, f
+
+
+def test_kurzfassung_abzug_bleibt_bis_0_9_und_grenze():
+    assert "Bei jedem gemessenen Abzug (bis 0,9) bleibt eine Schwelle; erst ab μ ≥ 0,9701 sagt die Formel „keine Schwelle“ (nicht gemessen)" in README
+    assert "aber ersetzt sie nicht" not in README
+    assert np.isfinite(B.formel_schwelle(C.GAMMA, 0.9)) and B.formel_schwelle(C.GAMMA, 0.9701) == float("inf")
+    assert all(V.bruecke_statistik(0.0, f)["ziel"]["keine"] == 0 for f in ("abzug25", "abzug50", "abzug75", "abzug90"))
+
+
+def test_kurzfassung_verlust_vor_dem_aufgeben():
+    """Der Sprung gilt nur für „Ziel aufgegeben“: bei Bonus 2,25 hat mit Rutschen schon ein Teil der Labyrinthe Verlust über 5, aufgegeben hat noch keines."""
+    assert "bei Bonus 2,25 in 44,5 % bzw. 56 % der Labyrinthe bei p = 0,1 bzw. 0,2" in README
+    assert "Nur das Aufgeben des Ziels (Ankunft in 80 Schritten höchstens 50 %) bleibt" in README
+    for p, text in ((0.1, "44,5"), (0.2, "56")):
+        nahe(100 * rampe(p, 2.25, "ueber_gross"), text)
+        assert rampe(p, 2.25, "aufgegeben") == 0.0
+
+
+def test_kurzfassung_und_grenzen_lerner_kommt_ueber_der_schwelle_nicht_an():
+    s0 = U.lerner_spanne(0.0)
+    assert (s0["ende_ziel"], s0["n"]) == (0, 1500)
+    assert "kommt über der Schwelle bei p = 0 am Ende in keinem Lauf mehr im Ziel an (0 von 1500 Läufen)" in README
+    assert "Am Ziel kam über der Schwelle ohne Rutschen trotzdem kein Lauf an (0 von 1500, Ergebnis 7)" in README
+    assert "in einem Teil der Läufe; wo er sie findet" not in README
+
+
+def test_seeds_der_messungen():
+    assert C.RAMPE_SEED0 == 5000 and C.RAMPE_N == 200 and C.BRUECKE_N == 100 and V.station()["n"] == 200
+    h = V.horizont()
+    assert h["n"] == 50 and h["schwelle_20"]["n"] == 20
+    assert C.LERNER_SEED_BASIS == {1: 9000, 2: 9100, 3: 9200} and C.LERNER_LABYRINTHE == 20
+    assert ("5000 bis 5199 (Ergebnisse 1, 2 und 5), 5000 bis 5099 (Ergebnisse 3 und 4), 5000 bis 5049 (Ergebnis 6, Schwelle in 5000 bis 5019), "
+            "9000 bis 9019, 9100 bis 9119 und 9200 bis 9219 (Ergebnis 7, je ein Seedsatz)") in README
+    assert "(außer Ergebnis 6: γ = 1, T = 80)" in README
+
+
+def test_regale_als_wahrscheinlichkeit_je_zelle():
+    assert "Regale: jede Zelle mit Wahrscheinlichkeit 22 % (neu gezogen, bis das Ziel erreichbar ist)" in README
+    assert inspect.signature(W.ziehe_wand).parameters["anteil"].default == C.REGAL_ANTEIL == 0.22
+
+
+def test_bisektion_voraussetzung_an_den_gitterpunkten():
+    """Grenzen: ab Bonus 2,5 bis 6 (Schritt 0,25) geben alle 200 Labyrinthe das Ziel auf (Form „nur Näherkommen“, p = 0, 0,1, 0,2)."""
+    assert "Bonus 2,5 bis 6 in Schritten von 0,25: alle 200 Labyrinthe geben das Ziel auf, p = 0, 0,1 und 0,2" in README
+    for p in (0.0, 0.1, 0.2):
+        r = V.rampe(p)
+        assert r["n"] == 200 and r["b"].max() == 6.0 and np.allclose(np.diff(r["b"]), 0.25)
+        assert r["aufgegeben"][r["b"] >= 2.5].min() == 1.0
 
 
 def test_schwelle_einer_neurechnung_liegt_zwischen_den_gitterpunkten_2_0_und_2_25():
@@ -287,6 +345,47 @@ def test_lernen_unter_der_schwelle_ist_nicht_verlaesslich_schneller():
                  "mit Rutschen 0,1 nur 94 von 200 (Median 700; ohne Bonus 200 von 200, Median 155)", "Median 125 in 261 von 300 Läufen (p = 0) bzw. 975 in 144 von 200 (p = 0,1) gegen 80 bzw. 155 ohne Bonus"):
         assert text in README, text
     assert "nicht verlässlich schneller" in README and "Der Bonus beschleunigt das Lernen" not in README
+
+
+def test_unter_der_schwelle_am_ende_nicht_ueberall_alle_im_ziel():
+    def ende(p, e):
+        s = V.lerner_summe("standard", p, e)
+        return s["ende_ziel"], s["n"]
+    assert ende(0.0, "nur_2") == (266, 300) and ende(0.1, "nur_2") == (180, 200) and ende(0.1, "nur_1") == (198, 200)
+    assert ende(0.1, "pot_3") == (199, 200) and ende(0.1, "pot_10") == (196, 200)
+    assert ende(0.0, "nur_0") == (300, 300) and ende(0.1, "nur_0") == (200, 200)
+    assert ("bei Bonus 2 nur 266 von 300 (p = 0) bzw. 180 von 200 (p = 0,1), mit Rutschen 0,1 auch bei Bonus 1 (198 von 200) und als Potenzialdifferenz "
+            "(Bonus 3: 199, Bonus 10: 196 von 200); ohne Bonus alle. Warum, ist hier nicht untersucht.") in README
+
+
+def test_potenzialform_bremst_nur_bei_bonus_10():
+    def g(p, e):
+        s = V.lerner_summe("standard", p, e)
+        return s["gelernt"], s["n"], s["tw_median"][0]
+    assert g(0.0, "pot_3") == (270, 300, 3.0) and g(0.1, "pot_3") == (177, 200, 465.0)
+    assert "Die Potenzialform bremst bei Bonus 10:" in README and "Die Potenzialform bremst:" not in README
+    assert "Bei Bonus 3 ist das Bild gemischt: Median 3 in 270 von 300 Läufen (p = 0), aber 465 in 177 von 200 (p = 0,1)." in README
+
+
+def test_median_abzug_0_9_mit_rutschen_ueber_95_labyrinthe():
+    s = V.bruecke_statistik(0.1, "abzug90")["ziel"]
+    assert s["n"] - s["keine"] == 95
+    assert "der Median 34,6 zählt nur die übrigen 95" in README
+
+
+def test_handbeispiel_mit_abzug_gleichartige_groessen_in_der_app():
+    """App: bei b = 17 und b = 18 derselbe Vergleich L gegen 9 + b (γ = 0,9, μ = 0,5)."""
+    def schleife(b, mu=0.5, g=0.9):
+        return ((-1 - mu * b) + g * (-1 + b)) / (1 - g * g)
+    nahe(schleife(17.0), "25,7895")
+    nahe(schleife(18.0), "27,8947")
+    assert schleife(17.0) < 9 + 17 and schleife(18.0) > 9 + 18
+    assert "bei $b = 17$ ist $L = 25{,}7895 < 26 = 9 + b$: der Roboter geht hinein; bei $b = 18$ ist $L = 27{,}8947 > 27 = 9 + b$: er pendelt." in APP
+    assert "26,00 gegen 25,96" not in APP
+
+
+def test_randlov_ohne_widerspruechliche_messzahl_angabe():
+    assert "Messzahlen zum Kreisen gibt es dort nicht" not in APP
 
 
 def test_erst_das_ziel_dann_die_schleife():

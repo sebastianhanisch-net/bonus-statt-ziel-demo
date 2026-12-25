@@ -425,8 +425,10 @@ def test_keine_falschen_oder_ungemessenen_voraussetzungen_im_text():
             assert verboten not in text, (quelle, verboten)
 
 
-def test_andere_gamma_nur_im_handbeispiel():
-    assert "Andere γ sind nur im Beispiel von Hand (γ = 0,9, Korridor) gerechnet" in APP and "γ = 0,9 im Handbeispiel" in README
+def test_andere_gamma_nur_endlicher_horizont_und_handbeispiel():
+    assert "nur γ = 1 mit Ende nach T = {hor['T']} Schritten gemessen" in APP and "γ = 0,9 im Beispiel von Hand (Korridor)" in APP
+    assert "Ergebnis 6 (γ = 1, T = 80) und das Beispiel von Hand (γ = 0,9, Korridor); andere γ sind nicht gerechnet" in README
+    assert V.horizont()["T"] == 80
     assert not re.search(r"γ = 0,95", README + APP)
 
 

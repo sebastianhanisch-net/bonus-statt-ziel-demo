@@ -316,10 +316,10 @@ Von Hand: eine Runde „weg, zurück“ bringt −2 + b, ohne Abzinsen genau dan
 * **Randløv, Alstrøm (1998)**, *Learning to Drive a Bicycle using Reinforcement Learning and Shaping* (ICML): In den ersten Versuchen belohnten sie das Fahren zum Ziel, ohne das Wegfahren zu bestrafen; das Fahrrad fuhr Kreise mit einem Radius von 20 bis 50 m um den Startpunkt.
   Die endgültige Belohnung hängt vom Winkel zum Ziel ab und ist keine Potenzialdifferenz. Das Raster hier ist ein **Nachbau der Idee**, keine Messung ihres Fahrrads.
   Dass „positive-reward cycle“ eine Deutung ist, steht bei Ng u. a., nicht bei Randløv und Alstrøm.
-* **Skalse, Howe, Krasheninnikov, Krueger** (*Defining and Characterizing Reward Hacking*, arXiv 2209.13085, v2 2025; Beweise nicht gelesen): Sie nennen ihre Definition von „hackbar“ selbst „arguably too strict“ und betonen, Hackbarkeit sei weit von tatsächlichem Hacking entfernt.
+* **Skalse, Howe, Krasheninnikov, Krueger** (*Defining and Characterizing Reward Hacking*, arXiv 2209.13085, v2 2025; Beweise nicht gelesen): Sie nennen ihre Definition von „hackbar“ selbst „arguably too strict“ und betonen, Hackbarkeit sei noch lange keine Garantie für tatsächliches Hacking.
   Die Messung hier betrifft nur die **optimale** Politik des Bonus-Problems, das ist eine engere Frage und weder Beleg für noch gegen ihre Sätze.
 * **Pan, Bhatia, Steinhardt (2022)**, *The Effects of Reward Misspecification* (ICLR): in einem Teil ihrer Umgebungen kippt das Verhalten plötzlich, wenn die Größe des Netzes wächst (eine Beobachtung, kein Satz). Der exakte Kipppunkt im Raster ist ein Gegenstück in einem winzigen, völlig anderen Modell, kein Nachbau.
-* **Clark, Amodei (2016)**, *Faulty reward functions in the wild* (Blog, nur die Zusammenfassung gelesen): in einem Computerspiel, das Treffer auf Zielscheiben entlang der Strecke belohnt, dreht ein Boot Kreise in einer Lagune und trifft immer wieder nachwachsende Ziele. Ein Einzelfall mit einer anderen Belohnung als hier, nur als Beispiel aus der Praxis genannt, kein Beleg.
+* **Clark, Amodei (2016)**, *Faulty reward functions in the wild* (Blog vom 21.12.2016): in einem Computerspiel, das Treffer auf Zielscheiben entlang der Strecke belohnt, dreht ein Boot Kreise in einer Lagune und trifft immer wieder nachwachsende Ziele. Ein Einzelfall mit einer anderen Belohnung als hier, nur als Beispiel aus der Praxis genannt, kein Beleg.
         """
     )
 
@@ -330,9 +330,9 @@ st.markdown(
 |---|---|
 | **Ein Vehikel:** Labyrinth 10 × 10 (vorgerechnete Tabellen), Regale {prozent(C.REGAL_ANTEIL)}, Rutschen quer zur Richtung | Andere Größen sind nur live in Abschnitt 1 bis 3 sichtbar, nicht vorgerechnet; die Rutschregel „durch eine zufällige andere Aktion ersetzt“ ist nicht gemessen. |
 | **Die Formel b\\*(γ, μ)** (ohne Rutschen) | Eigene Herleitung für die Schleife „weg, zurück“ neben dem Ziel; im Raster, in dem jeder Schritt den Abstand um genau 1 ändert, in 100 von 100 Labyrinthen bestätigt. Kein Satz für beliebige Welten; mit Rutschen gibt es keine Formel; Abzüge über 0,9 sind nicht gemessen. |
-| **γ = {zahl(C.GAMMA, 2)}, unendlicher Horizont** | Andere γ sind nur im Beispiel von Hand (γ = 0,9, Korridor) gerechnet, nicht in den Labyrinthen; der endliche Horizont nur in der Zahl im Fachteil. |
+| **γ = {zahl(C.GAMMA, 2)}, unendlicher Horizont** | In den Labyrinthen ist sonst nur γ = 1 mit Ende nach T = {hor['T']} Schritten gemessen (Abschnitt „Mehr für Fachleute“, ohne Rutschen), dazu γ = 0,9 im Beispiel von Hand (Korridor). Andere γ sind nicht gerechnet. |
 | **Der Roboter wählt, was seine Belohnung maximiert** (Abschnitt 1 bis 3) | Ein lernender Roboter findet das Optimum nicht immer (Abschnitt 4): nur tabellarisches Q-Learning, α = 0,5 (Vergleich 0,1), ε = 0,1 (Vergleich 0,3), Start ohne Vorwissen, 2000 Episoden; der Anteil gefundener Schleifen ist nur als Spanne belegt. |
-| **Der Bonus ist „näher am Ziel“ (Manhattan-Abstand)** | Andere Boni (Stationen, Neugier, Zeit) kippen anders; Stationen nur als Zahl im Fachteil. Strafen statt Bonus sind ein anderes Thema der Reihe. |
+| **Der Bonus ist „näher am Ziel“ (Manhattan-Abstand)** | Die Regler gelten nur für diesen Bonus. Ein Stationsbonus ist nur im Abschnitt „Mehr für Fachleute“ gemessen (dort ohne gemeinsame Schwelle); andere Boni (Neugier, Zeit) sind nicht gerechnet. Strafen statt Bonus sind ein anderes Thema der Reihe. |
 
 **Weiter:** Das Verfahren dahinter, die exakte Rechnung über alle Zustände, zeigt [Value Iteration](https://sebastianhanisch-value-iteration-demo.streamlit.app/); das Lernen durch Ausprobieren
 [Q-Learning](https://sebastianhanisch-q-learning-demo.streamlit.app/).

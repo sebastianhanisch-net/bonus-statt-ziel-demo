@@ -96,8 +96,8 @@ Die Formel b\*(γ, μ) ist **eine eigene Herleitung**, bewiesen nur für die Sch
 * **Ein Vehikel:** 10 × 10, 22 % Regale, die Rutschregel „quer“; andere Größen nur live in den Abschnitten 1 bis 3, nicht vorgerechnet.
 * **Der Roboter wählt, was seine Belohnung maximiert** (Abschnitte 1 bis 3). Ein lernender Roboter findet das nicht immer; der Anteil gefundener Schleifen ist nur als Spanne belegt, **nicht** als Einzelzahl. Am Ziel kam über der Schwelle ohne Rutschen trotzdem kein Lauf an (0 von 1500, Ergebnis 7).
 * **Bisektion:** Sie sucht den kleinsten Bonus, ab dem das Kriterium gilt, und setzt voraus, dass es darüber nicht wieder wegfällt. Geprüft ist das nur an den Gitterpunkten der Rampe (Form „nur Näherkommen“, Bonus 2,5 bis 6 in Schritten von 0,25: alle 200 Labyrinthe geben das Ziel auf, p = 0, 0,1 und 0,2), nicht für die Formen mit Abzug.
-* **Der Bonus ist „näher am Ziel“** (Manhattan-Abstand). Stationsbonus nur als Zahl im Fachteil, endlicher Horizont nur als Messung.
-* Die Zahlen hängen an γ = 0,99; andere γ sind nur in den Tests (γ = 0,9 im Handbeispiel) gerechnet.
+* **Der Bonus ist „näher am Ziel“** (Manhattan-Abstand). Die Regler der App gelten für diesen Bonus. Der Stationsbonus ist einmal gemessen (Ergebnis 5, in der App im Abschnitt „Mehr für Fachleute“); andere Boni (Neugier, Zeit) sind nicht gerechnet.
+* Die Zahlen gelten für γ = 0,99 und unendlichen Horizont. Ausnahmen sind Ergebnis 6 (γ = 1, T = 80) und das Beispiel von Hand (γ = 0,9, Korridor); andere γ sind nicht gerechnet.
 * Ursachen sind Hypothesen: warum die Schwelle mit Rutschen etwas höher liegt als die Formel, ist hier nicht untersucht.
 
 ## Quellen (nur das Gelesene; Beweise nicht durchgearbeitet)
@@ -106,7 +106,7 @@ Die Formel b\*(γ, μ) ist **eine eigene Herleitung**, bewiesen nur für die Sch
 * Randløv, Alstrøm (1998), *Learning to Drive a Bicycle using Reinforcement Learning and Shaping* (ICML): in den ersten Versuchen belohnten sie das Fahren zum Ziel, ohne das Wegfahren zu bestrafen; das Fahrrad fuhr Kreise mit einem Radius von 20 bis 50 m. Die endgültige Belohnung hängt vom Winkel ab. Das Raster hier ist ein Nachbau der Idee, keine Messung ihres Fahrrads.
 * Skalse, Howe, Krasheninnikov, Krueger, *Defining and Characterizing Reward Hacking* (arXiv 2209.13085, v2): nur als Einordnung; die Messung hier betrifft nur die optimale Politik des Bonus-Problems.
 * Pan, Bhatia, Steinhardt (2022), *The Effects of Reward Misspecification* (ICLR): plötzliche Übergänge bei wachsender Modellgröße als Beobachtung; der exakte Kipppunkt hier ist ein Gegenstück in einem winzigen Modell.
-* Clark, Amodei (2016), *Faulty reward functions in the wild* (nur die Zusammenfassung gelesen): Beispiel aus der Praxis, kein Beleg.
+* Clark, Amodei (2016), *Faulty reward functions in the wild* (Blog vom 21.12.2016): in einem Rennspiel, das Treffer auf Zielscheiben entlang der Strecke belohnt, dreht der Agent in einer Lagune Kreise und trifft nachwachsende Ziele, statt das Rennen zu beenden. Beispiel aus der Praxis, kein Beleg.
 
 ## Lokal starten
 

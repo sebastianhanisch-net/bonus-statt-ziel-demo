@@ -35,7 +35,7 @@ def test_die_seite_zeigt_alle_abschnitte_und_verdikte():
 
 def test_die_aufklappbaren_teile_und_ihre_reihenfolge():
     labels = [e.label for e in _app().expander]
-    assert labels[0] == "So ist die Demo aufgebaut"
+    assert labels[:2] == ["💬 In einfachen Worten", "So ist die Demo aufgebaut"]
     assert any(l.startswith("🧮 Beispiel von Hand") for l in labels) and any(l.startswith("📚 Mehr für Fachleute") for l in labels)
     assert labels[-1] == "📐 Mathematische Formulierung"
 

@@ -81,6 +81,19 @@ Weiter unten: **Wo kippt es?**, **Was kostet das Wegfahren?**, **Findet der Lern
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/bonus-schleife-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Lagerroboter fährt durch ein Labyrinth aus Regalen von unten links zum **Ziel** oben rechts. Jeder Schritt kostet etwas, das Ziel bringt etwas. Weil das Ziel weit weg ist, bekommt er zusätzlich einen **Bonus** für jeden Schritt, der ihn näher heranbringt.
+
+Das Problem: Wer wegfahren und wieder näherkommen kann, sammelt den Bonus mehrfach ein. Ist der Bonus groß genug, ersetzt er das Ziel, und der Roboter kreist. Die Demo zeigt, ab welchem Bonus das passiert, was ein Abzug fürs Wegfahren ändert, warum derselbe Bonus harmlos bleibt, wenn er auch rückwärts zählt, und ob ein lernender Roboter die Schleife findet.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/bonus-schleife-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So ist die Demo aufgebaut", expanded=True):
     st.markdown(
         f"""
@@ -342,6 +355,25 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/bonus-schleife-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein Labyrinth mit wahrer Belohnung und einem Bonus $F$ für „näher am Ziel“. Der Roboter maximiert wahre Belohnung plus Bonus. Gesucht ist, ab welchem Bonus $b$ seine beste Politik den wahren Wert des besten Wegs verfehlt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $\gamma$ | Abzinsung, hier $0{,}99$ |
+| $d(s)$ | Manhattan-Abstand der Zelle $s$ zum Ziel |
+| $b$ | Bonus für „näher am Ziel“ (Einheit: Schrittkosten) |
+| $\mu$ | Abzug fürs Wegfahren als Bruchteil von $b$ |
+| $\Phi(s)$ | Potenzial, hier $-b\,d(s)$ |
+| $G$, $L$ | Wert des Hineingehens ($9 + b$) bzw. der Schleife „weg, zurück“ neben dem Ziel |
+| Verlust | $V^*_{\text{wahr}}(\text{Start}) - V^{\pi_b}_{\text{wahr}}(\text{Start})$ |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/bonus-schleife-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Gegeben und gesucht.** Gegeben ist ein Labyrinth als Markov-Entscheidungsproblem mit Zuständen $s$, Aktionen $a \in \{N, O, S, W\}$, Übergangswahrscheinlichkeiten $P(s' \mid s, a)$ (mit Rutschen $p$) und der
